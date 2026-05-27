@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pakistan Food Price Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface-2: #F0EDE6;
+    --border: #E2DDD4;
+    --text-primary: #1A1814;
+    --text-secondary: #6B6660;
+    --text-muted: #9E9890;
+    --accent: #1B3A2D;
+    --accent-light: #E8F0EB;
+    --accent-mid: #2D5C45;
+    --gold: #B8860B;
+    --gold-light: #FDF6E3;
+    --danger: #8B2500;
+    --danger-light: #FFF0EB;
+    --info: #1B3A6B;
+    --info-light: #EBF0FA;
+    --font-serif: 'Instrument Serif', Georgia, serif;
+    --font-sans: 'DM Sans', system-ui, sans-serif;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-brand { display: flex; align-items: center; gap: 12px; }
+  .header-brand .logo {
+    width: 32px; height: 32px;
+    background: rgba(255,255,255,0.15);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-serif); font-size: 16px; color: #fff;
+  }
+  .header-brand h1 { font-family: var(--font-serif); font-size: 17px; font-weight: 400; color: #fff; }
+  .header-brand span { font-family: var(--font-sans); font-size: 11px; font-weight: 300; color: rgba(255,255,255,0.6); letter-spacing: 0.08em; text-transform: uppercase; }
+  .header-badge { font-size: 11px; font-weight: 400; color: rgba(255,255,255,0.7); letter-spacing: 0.04em; }
+
+  /* LIVE DATA BANNER */
+  .live-banner {
+    background: var(--info-light);
+    border-bottom: 1px solid #C5D3F0;
+    padding: 0.6rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+
+  .live-banner-left {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .live-dot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+    color: var(--info);
+  }
+
+  .live-dot::before {
+    content: '';
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #2B7A0B;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .live-stat {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-secondary);
+  }
+
+  .live-stat strong {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .live-stat .source-tag {
+    font-size: 10px;
+    color: var(--text-muted);
+    background: rgba(0,0,0,0.04);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  .live-banner-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-refresh {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 4px 10px;
+    font-size: 11px;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: background 0.15s;
+  }
+  .btn-refresh:hover { background: var(--accent-mid); }
+  .btn-refresh:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-apply {
+    background: var(--gold);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 4px 10px;
+    font-size: 11px;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-apply:hover { opacity: 0.9; }
+
+  .live-time {
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .banner-loading {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-style: italic;
+    padding: 0.2rem 0;
+  }
+
+  /* LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 60px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem;
+    overflow-y: auto;
+    position: sticky;
+    top: 60px;
+    height: calc(100vh - 60px);
+  }
+
+  .sidebar-section { margin-bottom: 1.5rem; }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .form-row { margin-bottom: 0.875rem; }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 0.3rem;
+  }
+
+  /* Live indicator next to label */
+  .label-live {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.3rem;
+  }
+  .label-live label { margin-bottom: 0; }
+  .live-tag {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #2B7A0B;
+    background: #E8F5E3;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+  .auto-tag {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--info);
+    background: var(--info-light);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  select, input[type="number"] {
+    width: 100%;
+    height: 36px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0 10px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    color: var(--text-primary);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.15s;
+    appearance: none;
+  }
+
+  select:focus, input[type="number"]:focus { border-color: var(--accent); }
+
+  /* Live-filled fields get a subtle green tint */
+  .live-filled {
+    border-color: #A8D5A2 !important;
+    background: #FAFFF9 !important;
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%236B6660' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 28px;
+  }
+
+  .input-with-unit { position: relative; }
+  .input-with-unit input { padding-right: 44px; }
+  .unit {
+    position: absolute; right: 10px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px; color: var(--text-muted);
+    font-weight: 400; pointer-events: none;
+  }
+
+  /* Quarter display - read-only style */
+  .quarter-display {
+    width: 100%; height: 36px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0 10px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    color: var(--accent);
+    background: var(--accent-light);
+    display: flex; align-items: center;
+    font-weight: 500;
+    cursor: default;
+  }
+
+  .toggle-row {
+    display: flex; align-items: center;
+    justify-content: space-between; padding: 0.5rem 0;
+  }
+  .toggle-label { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+  .toggle {
+    width: 36px; height: 20px;
+    background: var(--border); border-radius: 10px;
+    position: relative; cursor: pointer;
+    transition: background 0.2s; border: none; outline: none;
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle::after {
+    content: ''; width: 14px; height: 14px;
+    background: white; border-radius: 50%;
+    position: absolute; top: 3px; left: 3px; transition: left 0.2s;
+  }
+  .toggle.on::after { left: 19px; }
+
+  /* Predict Button */
+  .predict-btn {
+    width: 100%; height: 42px;
+    background: var(--accent); color: white;
+    border: none; border-radius: var(--radius-md);
+    font-family: var(--font-sans); font-size: 13px;
+    font-weight: 500; letter-spacing: 0.03em;
+    cursor: pointer; transition: background 0.15s, transform 0.1s;
+    margin-top: 0.5rem;
+  }
+  .predict-btn:hover { background: var(--accent-mid); }
+  .predict-btn:active { transform: scale(0.99); }
+  .predict-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  /* MAIN CONTENT */
+  .main { padding: 1.5rem 2rem; overflow-y: auto; }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px; margin-bottom: 1.5rem;
+  }
+
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+  }
+
+  .result-card.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .result-card-label {
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 0.5rem;
+  }
+  .result-card.primary .result-card-label { color: rgba(255,255,255,0.6); }
+
+  .result-card-value {
+    font-family: var(--font-serif);
+    font-size: 32px; color: var(--text-primary);
+    line-height: 1.1; margin-bottom: 0.25rem;
+  }
+  .result-card.primary .result-card-value { color: white; }
+
+  .result-card-sub { font-size: 11px; color: var(--text-muted); }
+  .result-card.primary .result-card-sub { color: rgba(255,255,255,0.5); }
+
+  /* Empty State */
+  .empty-state {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 3rem; text-align: center; margin-bottom: 1.5rem;
+  }
+  .empty-state-icon {
+    width: 48px; height: 48px;
+    background: var(--accent-light); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem;
+  }
+  .empty-state h3 {
+    font-family: var(--font-serif); font-size: 18px;
+    font-weight: 400; color: var(--text-primary); margin-bottom: 0.5rem;
+  }
+  .empty-state p { font-size: 13px; color: var(--text-secondary); max-width: 280px; margin: 0 auto; }
+
+  /* Charts */
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+  .chart-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1.25rem; box-shadow: var(--shadow);
+  }
+  .chart-card.full { grid-column: span 2; }
+  .chart-title {
+    font-size: 12px; font-weight: 500;
+    letter-spacing: 0.05em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 1rem;
+  }
+  .chart-wrap { position: relative; height: 200px; }
+
+  /* Price Table */
+  .price-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .price-table th {
+    font-size: 10px; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-muted); padding: 0.5rem 0.75rem;
+    text-align: left; border-bottom: 1px solid var(--border);
+  }
+  .price-table td {
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-primary);
+  }
+  .price-table tr:last-child td { border-bottom: none; }
+  .price-table .price-val { font-family: var(--font-serif); font-size: 15px; color: var(--accent); }
+
+  .progress-wrap { margin-top: 0.35rem; }
+  .progress-bar { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.6s ease; }
+
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 500; letter-spacing: 0.03em; }
+  .badge-ok { background: var(--accent-light); color: var(--accent); }
+  .badge-warn { background: var(--gold-light); color: var(--gold); }
+
+  .afford-meter { margin-top: 0.5rem; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .afford-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+
+  .error-box {
+    background: var(--danger-light); border: 1px solid #F5C5B5;
+    border-radius: var(--radius-md); padding: 0.875rem 1rem;
+    font-size: 13px; color: var(--danger); margin-bottom: 1rem; display: none;
+  }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+
+  .page-title { margin-bottom: 1.5rem; }
+  .page-title h2 { font-family: var(--font-serif); font-size: 22px; font-weight: 400; color: var(--text-primary); margin-bottom: 0.25rem; }
+  .page-title p { font-size: 13px; color: var(--text-secondary); }
+
+  .history-list { list-style: none; }
+  .history-item {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 0.625rem 0; border-bottom: 1px solid var(--border); font-size: 12px;
+  }
+  .history-item:last-child { border-bottom: none; }
+  .history-city { font-weight: 500; color: var(--text-primary); }
+  .history-date { color: var(--text-muted); font-size: 11px; }
+  .history-price { font-family: var(--font-serif); font-size: 15px; color: var(--accent); }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; }
+    .result-grid { grid-template-columns: 1fr 1fr; }
+    .charts-grid { grid-template-columns: 1fr; }
+    .chart-card.full { grid-column: span 1; }
+    .live-banner { padding: 0.6rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-brand">
+    <div class="logo">P</div>
+    <div>
+      <h1>Pakistan Food Price Intelligence</h1>
+      <span>Commodity Price Forecasting System</span>
+    </div>
+  </div>
+  <div class="header-badge">ML Models &mdash; Optimized</div>
+</header>
+
+<!-- LIVE DATA BANNER -->
+<div class="live-banner" id="live-banner">
+  <div class="banner-loading">⏳ Fetching live data from APIs...</div>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div class="sidebar-section">
+      <div class="section-label">Location &amp; Time</div>
+
+      <div class="form-row">
+        <label for="city">City</label>
+        <select id="city">
+          <option value="Lahore">Lahore</option>
+          <option value="Karachi">Karachi</option>
+          <option value="Multan">Multan</option>
+          <option value="Peshawar">Peshawar</option>
+          <option value="Quetta">Quetta</option>
+        </select>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="form-row">
+          <label for="month">Month</label>
+          <select id="month" onchange="autoSetQuarter()">
+            <option value="1">January</option>
+            <option value="2">February</option>
+            <option value="3">March</option>
+            <option value="4">April</option>
+            <option value="5">May</option>
+            <option value="6">June</option>
+            <option value="7">July</option>
+            <option value="8">August</option>
+            <option value="9">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="year">Year</label>
+          <select id="year">
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <!-- Quarter auto-calculated -->
+        <div class="form-row">
+          <div class="label-live">
+            <label>Quarter</label>
+            <span class="auto-tag">Auto</span>
+          </div>
+          <div class="quarter-display" id="quarter-display">Q2</div>
+          <input type="hidden" id="quarter" value="2">
+        </div>
+        <div class="form-row">
+          <label>Ramadan</label>
+          <div class="toggle-row" style="padding:0;margin-top:6px;">
+            <span class="toggle-label" style="font-size:13px;" id="ramadan-label">No</span>
+            <button class="toggle" id="ramadan-toggle" onclick="toggleRamadan()" aria-label="Toggle Ramadan"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="section-label">Economic Indicators</div>
+
+      <div class="form-row">
+        <div class="label-live">
+          <label for="usd_pkr">USD / PKR Exchange Rate</label>
+          <span class="live-tag" id="tag-usd" style="display:none;">Live</span>
+        </div>
+        <div class="input-with-unit">
+          <input type="number" id="usd_pkr" value="280" min="83" max="310" step="0.5">
+          <span class="unit">PKR</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="label-live">
+          <label for="brent_oil">Brent Crude Oil</label>
+          <span class="live-tag" id="tag-brent" style="display:none;">Live</span>
+        </div>
+        <div class="input-with-unit">
+          <input type="number" id="brent_oil" value="85" min="25" max="130" step="0.5">
+          <span class="unit">USD</span>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="form-row">
+          <div class="label-live">
+            <label for="inflation">Inflation Rate</label>
+            <span class="live-tag" id="tag-inflation" style="display:none;">Live</span>
+          </div>
+          <div class="input-with-unit">
+            <input type="number" id="inflation" value="20" min="2" max="35" step="0.1">
+            <span class="unit">%</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="label-live">
+            <label for="gdp">GDP Growth</label>
+            <span class="live-tag" id="tag-gdp" style="display:none;">Live</span>
+          </div>
+          <div class="input-with-unit">
+            <input type="number" id="gdp" value="3" min="-2" max="7" step="0.1">
+            <span class="unit">%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="label-live">
+          <label for="petrol">Petrol Price</label>
+          <span class="live-tag" id="tag-petrol" style="display:none;">Live</span>
+        </div>
+        <div class="input-with-unit">
+          <input type="number" id="petrol" value="280" min="66" max="300">
+          <span class="unit">PKR/L</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="section-label">Commodity Prices (PKR/kg)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="form-row">
+          <label for="lentils">Lentils</label>
+          <input type="number" id="lentils" value="250" min="80" max="400">
+        </div>
+        <div class="form-row">
+          <label for="cooking_oil">Cooking Oil</label>
+          <input type="number" id="cooking_oil" value="400" min="170" max="700">
+        </div>
+        <div class="form-row">
+          <label for="rice">Rice</label>
+          <input type="number" id="rice" value="150" min="38" max="280">
+        </div>
+        <div class="form-row">
+          <label for="wheat">Wheat</label>
+          <input type="number" id="wheat" value="80" min="25" max="160">
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="section-label">Weather (Lahore)</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="form-row">
+          <div class="label-live">
+            <label for="temp">Temperature</label>
+            <span class="live-tag" id="tag-temp" style="display:none;">Live</span>
+          </div>
+          <div class="input-with-unit">
+            <input type="number" id="temp" value="25" min="8" max="45" step="0.1">
+            <span class="unit">°C</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="label-live">
+            <label for="rainfall">Rainfall</label>
+            <span class="live-tag" id="tag-rain" style="display:none;">Live</span>
+          </div>
+          <div class="input-with-unit">
+            <input type="number" id="rainfall" value="50" min="0" max="325">
+            <span class="unit">mm</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="predict-btn" id="predict-btn" onclick="predict()">
+      Generate Prediction
+    </button>
+
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <div class="page-title">
+      <h2>Price Forecast Dashboard</h2>
+      <p>Configure inputs on the left and generate a prediction to see detailed analysis.</p>
+    </div>
+
+    <div id="error-box" class="error-box"></div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="empty-state">
+      <div class="empty-state-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B3A2D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+        </svg>
+      </div>
+      <h3>No prediction yet</h3>
+      <p>Live data has been loaded. Configure your parameters and click Generate Prediction.</p>
+    </div>
+
+    <!-- Results (hidden initially) -->
+    <div id="results" style="display:none;">
+      <div class="result-grid" id="result-cards"></div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">Commodity Price Breakdown</div>
+          <div class="chart-wrap"><canvas id="chart-breakdown"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">Affordability Analysis</div>
+          <div style="padding-top: 0.5rem;" id="afford-panel"></div>
+        </div>
+
+        <div class="chart-card full">
+          <div class="chart-title">Price Sensitivity — Economic Factors</div>
+          <div class="chart-wrap" style="height:180px;"><canvas id="chart-sensitivity"></canvas></div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">Input Summary</div>
+          <table class="price-table" id="input-table"></table>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">Prediction History</div>
+          <ul class="history-list" id="history-list">
+            <li style="font-size:12px;color:var(--text-muted);padding:0.5rem 0;">No history yet.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+let ramadanOn = false;
+let breakdownChart = null;
+let sensitivityChart = null;
+let predictionHistory = [];
+let liveData = null;
+
+// ── Quarter Auto-Calculate ────────────────────────────────────────────────────
+function monthToQuarter(month) {
+  if (month <= 3) return 1;
+  if (month <= 6) return 2;
+  if (month <= 9) return 3;
+  return 4;
+}
+
+function autoSetQuarter() {
+  const month = parseInt(document.getElementById('month').value);
+  const q = monthToQuarter(month);
+  document.getElementById('quarter').value = q;
+  document.getElementById('quarter-display').textContent = 'Q' + q;
+}
+
+// Set current month on load
+function setCurrentMonth() {
+  const now = new Date();
+  const m = now.getMonth() + 1;
+  const y = now.getFullYear();
+  document.getElementById('month').value = m;
+  const yearSel = document.getElementById('year');
+  for (let opt of yearSel.options) {
+    if (parseInt(opt.value) === y) { opt.selected = true; break; }
+  }
+  autoSetQuarter();
+}
+
+// ── Ramadan Toggle ────────────────────────────────────────────────────────────
+function toggleRamadan() {
+  ramadanOn = !ramadanOn;
+  document.getElementById('ramadan-toggle').classList.toggle('on', ramadanOn);
+  document.getElementById('ramadan-label').textContent = ramadanOn ? 'Yes' : 'No';
+}
+
+function setRamadan(val) {
+  ramadanOn = val === 1;
+  document.getElementById('ramadan-toggle').classList.toggle('on', ramadanOn);
+  document.getElementById('ramadan-label').textContent = ramadanOn ? 'Yes' : 'No';
+}
+
+// ── Live Data Banner ──────────────────────────────────────────────────────────
+function renderBanner(data) {
+  const banner = document.getElementById('live-banner');
+  const t = data.fetched_at;
+  banner.innerHTML = `
+    <div class="live-banner-left">
+      <div class="live-dot">Live Data</div>
+      <div class="live-stat">
+        <span>USD/PKR:</span>
+        <strong>${data.usd_pkr}</strong>
+        <span class="source-tag">${data.sources.usd_pkr || 'API'}</span>
+      </div>
+      <div class="live-stat">
+        <span>Brent Oil:</span>
+        <strong>$${data.brent_oil}</strong>
+        <span class="source-tag">${data.sources.brent_oil || 'API'}</span>
+      </div>
+      <div class="live-stat">
+        <span>Inflation:</span>
+        <strong>${data.inflation_rate}%</strong>
+        <span class="source-tag">${data.sources.inflation || 'World Bank'}</span>
+      </div>
+      <div class="live-stat">
+        <span>Lahore Temp:</span>
+        <strong>${data.temp_lahore}°C</strong>
+        <span class="source-tag">${data.sources.weather || 'Open-Meteo'}</span>
+      </div>
+      <div class="live-stat">
+        <span>GDP Growth:</span>
+        <strong>${data.gdp_growth}%</strong>
+      </div>
+    </div>
+    <div class="live-banner-right">
+      <span class="live-time">Fetched: ${t}</span>
+      <button class="btn-refresh" onclick="fetchLiveData()" id="refresh-btn">⟳ Refresh</button>
+      <button class="btn-apply" onclick="applyLiveData()">Apply to Form</button>
+    </div>
+  `;
+}
+
+function markFieldLive(fieldId, tagId) {
+  const el = document.getElementById(fieldId);
+  if (el) el.classList.add('live-filled');
+  const tag = document.getElementById(tagId);
+  if (tag) tag.style.display = 'inline';
+}
+
+function applyLiveData() {
+  if (!liveData) return;
+
+  // Apply all live values to form
+  document.getElementById('usd_pkr').value     = liveData.usd_pkr;
+  document.getElementById('brent_oil').value   = liveData.brent_oil;
+  document.getElementById('inflation').value   = liveData.inflation_rate;
+  document.getElementById('gdp').value         = liveData.gdp_growth;
+  document.getElementById('petrol').value      = liveData.petrol_price;
+  document.getElementById('temp').value        = liveData.temp_lahore;
+  document.getElementById('rainfall').value    = liveData.rainfall_lahore;
+
+  // Set month/year from live data
+  document.getElementById('month').value = liveData.month;
+  const yearSel = document.getElementById('year');
+  for (let opt of yearSel.options) {
+    if (parseInt(opt.value) === liveData.year) { opt.selected = true; break; }
+  }
+  autoSetQuarter();
+  setRamadan(liveData.is_ramadan);
+
+  // Mark live fields
+  markFieldLive('usd_pkr', 'tag-usd');
+  markFieldLive('brent_oil', 'tag-brent');
+  markFieldLive('inflation', 'tag-inflation');
+  markFieldLive('gdp', 'tag-gdp');
+  markFieldLive('temp', 'tag-temp');
+  markFieldLive('rainfall', 'tag-rain');
+}
+
+async function fetchLiveData() {
+  const banner = document.getElementById('live-banner');
+  const btn = document.getElementById('refresh-btn');
+  if (btn) btn.disabled = true;
+
+  banner.innerHTML = '<div class="banner-loading">⏳ Fetching live data from APIs...</div>';
+
+  try {
+    const res = await fetch('/live-data');
+    if (!res.ok) throw new Error('API error');
+    liveData = await res.json();
+    renderBanner(liveData);
+    // Auto apply on first load
+    applyLiveData();
+  } catch (err) {
+    banner.innerHTML = `
+      <div class="live-banner-left">
+        <span style="color:#8B2500;font-size:12px;">⚠ Could not fetch live data. Using default values.</span>
+      </div>
+      <div class="live-banner-right">
+        <button class="btn-refresh" onclick="fetchLiveData()">⟳ Retry</button>
+      </div>
+    `;
+  }
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function getMonthName(m) {
+  const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return names[m - 1] || m;
+}
+
+// ── Predict ───────────────────────────────────────────────────────────────────
+async function predict() {
+  const btn = document.getElementById('predict-btn');
+  const errBox = document.getElementById('error-box');
+  errBox.style.display = 'none';
+
+  const month   = parseInt(document.getElementById('month').value);
+  const quarter = monthToQuarter(month); // always auto
+
+  const payload = {
+    city:              document.getElementById('city').value,
+    month:             month,
+    year:              parseInt(document.getElementById('year').value),
+    quarter:           quarter,
+    is_ramadan:        ramadanOn ? 1 : 0,
+    usd_pkr:           parseFloat(document.getElementById('usd_pkr').value),
+    brent_oil:         parseFloat(document.getElementById('brent_oil').value),
+    inflation_rate:    parseFloat(document.getElementById('inflation').value),
+    gdp_growth:        parseFloat(document.getElementById('gdp').value),
+    petrol_price:      parseFloat(document.getElementById('petrol').value),
+    temp_lahore:       parseFloat(document.getElementById('temp').value),
+    rainfall_lahore:   parseFloat(document.getElementById('rainfall').value),
+    lentils_price:     parseFloat(document.getElementById('lentils').value),
+    cooking_oil_price: parseFloat(document.getElementById('cooking_oil').value),
+    rice_price:        parseFloat(document.getElementById('rice').value),
+    wheat_price:       parseFloat(document.getElementById('wheat').value),
+  };
+
+  btn.disabled = true;
+  btn.textContent = 'Generating...';
+
+  try {
+    const res = await fetch('/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Prediction failed');
+    renderResults(data, payload);
+
+  } catch (err) {
+    errBox.textContent = 'Error: ' + err.message;
+    errBox.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Generate Prediction';
+  }
+}
+
+// ── Render Results ────────────────────────────────────────────────────────────
+function renderResults(data, payload) {
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+
+  const ghee    = Math.round(data.predicted_ghee_price);
+  const lentils = Math.round(data.predicted_lentils_price);
+  const oil     = Math.round(data.predicted_cooking_oil_price);
+  const rice    = Math.round(data.predicted_rice_price);
+  const wheat   = Math.round(data.predicted_wheat_price);
+  const basket  = Math.round(data.food_basket_price);
+  const afford  = parseFloat(data.affordability_index).toFixed(2);
+  const q       = monthToQuarter(payload.month);
+
+  // Result Cards — all 5 commodities + basket + affordability
+  document.getElementById('result-cards').innerHTML = `
+    <div class="result-card primary">
+      <div class="result-card-label">Ghee <span style="font-size:9px;opacity:0.6;">ML Model</span></div>
+      <div class="result-card-value">PKR ${ghee.toLocaleString()}</div>
+      <div class="result-card-sub">per kg &mdash; ${data.city}, ${getMonthName(data.month)} ${data.year}</div>
+    </div>
+    <div class="result-card">
+      <div class="result-card-label">Lentils <span style="font-size:9px;color:var(--text-muted);">ML Model</span></div>
+      <div class="result-card-value">PKR ${lentils.toLocaleString()}</div>
+      <div class="result-card-sub">per kg</div>
+    </div>
+    <div class="result-card">
+      <div class="result-card-label">Cooking Oil <span style="font-size:9px;color:var(--text-muted);">ML Model</span></div>
+      <div class="result-card-value">PKR ${oil.toLocaleString()}</div>
+      <div class="result-card-sub">per liter</div>
+    </div>
+    <div class="result-card">
+      <div class="result-card-label">Rice <span style="font-size:9px;color:var(--text-muted);">ML Model</span></div>
+      <div class="result-card-value">PKR ${rice.toLocaleString()}</div>
+      <div class="result-card-sub">per kg</div>
+    </div>
+    <div class="result-card">
+      <div class="result-card-label">Wheat <span style="font-size:9px;color:var(--text-muted);">ML Model</span></div>
+      <div class="result-card-value">PKR ${wheat.toLocaleString()}</div>
+      <div class="result-card-sub">per kg</div>
+    </div>
+    <div class="result-card">
+      <div class="result-card-label">Food Basket Total</div>
+      <div class="result-card-value">PKR ${basket.toLocaleString()}</div>
+      <div class="result-card-sub">All 5 commodities combined</div>
+    </div>
+    <div class="result-card" style="grid-column: span 1;">
+      <div class="result-card-label">Affordability Index</div>
+      <div class="result-card-value">${afford}%</div>
+      <div class="result-card-sub">of PKR 40,000 avg monthly income</div>
+      <div class="afford-meter">
+        <div class="afford-fill" style="width:${Math.min(parseFloat(afford)*5,100)}%;background:${parseFloat(afford) > 5 ? '#B8860B' : '#1B3A2D'};"></div>
+      </div>
+    </div>
+  `;
+
+  // Breakdown chart — all 5
+  if (breakdownChart) breakdownChart.destroy();
+  breakdownChart = new Chart(document.getElementById('chart-breakdown').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Ghee', 'Lentils', 'Cooking Oil', 'Rice', 'Wheat'],
+      datasets: [{
+        data: [ghee, lentils, oil, rice, wheat],
+        backgroundColor: ['#1B3A2D','#2D5C45','#4A8A6A','#7BB89A','#A8D5B5'],
+        borderWidth: 0, hoverOffset: 4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'right', labels: { font: { family: 'DM Sans', size: 11 }, color: '#6B6660', boxWidth: 10, padding: 12 } },
+        tooltip: { callbacks: { label: (ctx) => `  PKR ${ctx.parsed.toLocaleString()}` } }
+      }
+    }
+  });
+
+  // Affordability panel — all 5
+  const items = [
+    { label: 'Ghee',        val: ghee,    pct: Math.round(ghee/40000*100) },
+    { label: 'Lentils',     val: lentils, pct: Math.round(lentils/40000*100) },
+    { label: 'Cooking Oil', val: oil,     pct: Math.round(oil/40000*100) },
+    { label: 'Rice',        val: rice,    pct: Math.round(rice/40000*100) },
+    { label: 'Wheat',       val: wheat,   pct: Math.round(wheat/40000*100) },
+  ];
+
+  document.getElementById('afford-panel').innerHTML = items.map(item => `
+    <div style="margin-bottom:0.875rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <span style="font-size:12px;color:var(--text-secondary);">${item.label}</span>
+        <span style="font-size:12px;font-weight:500;">PKR ${item.val.toLocaleString()} &nbsp;<span style="color:var(--text-muted);font-weight:400;">${item.pct}%</span></span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${Math.min(item.pct*8,100)}%;"></div></div>
+    </div>`).join('');
+
+  // Sensitivity chart
+  if (sensitivityChart) sensitivityChart.destroy();
+  sensitivityChart = new Chart(document.getElementById('chart-sensitivity').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: ['USD/PKR', 'Inflation', 'Petrol Price', 'Brent Oil', 'GDP Growth', 'Temperature'],
+      datasets: [{
+        label: 'Input value (normalized)',
+        data: [
+          Math.round((payload.usd_pkr - 83)/(310-83)*100),
+          Math.round((payload.inflation_rate - 2)/(35-2)*100),
+          Math.round((payload.petrol_price - 66)/(300-66)*100),
+          Math.round((payload.brent_oil - 25)/(130-25)*100),
+          Math.round((payload.gdp_growth + 2)/(7+2)*100),
+          Math.round((payload.temp_lahore - 8)/(35-8)*100),
+        ],
+        backgroundColor: ['#1B3A2D','#2D5C45','#4A8A6A','#1B3A2D','#2D5C45','#4A8A6A'],
+        borderRadius: 4, borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (ctx) => `  ${ctx.parsed.y}% of range` } }
+      },
+      scales: {
+        y: { beginAtZero: true, max: 100, ticks: { font: { family: 'DM Sans', size: 10 }, color: '#9E9890', callback: v => v+'%' }, grid: { color: '#E2DDD4' } },
+        x: { ticks: { font: { family: 'DM Sans', size: 10 }, color: '#9E9890' }, grid: { display: false } }
+      }
+    }
+  });
+
+  // Input table
+  document.getElementById('input-table').innerHTML = `
+    <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>City</td><td>${data.city}</td></tr>
+      <tr><td>Period</td><td>${getMonthName(data.month)} ${data.year} (Q${q})</td></tr>
+      <tr><td>Ramadan</td><td>${payload.is_ramadan ? 'Yes' : 'No'}</td></tr>
+      <tr><td>USD/PKR</td><td>${payload.usd_pkr}</td></tr>
+      <tr><td>Inflation</td><td>${payload.inflation_rate}%</td></tr>
+      <tr><td>Petrol</td><td>PKR ${payload.petrol_price}/L</td></tr>
+      <tr><td>Brent Oil</td><td>USD ${payload.brent_oil}</td></tr>
+      <tr><td>GDP Growth</td><td>${payload.gdp_growth}%</td></tr>
+      <tr><td>Temp (Lahore)</td><td>${payload.temp_lahore}°C</td></tr>
+    </tbody>
+  `;
+
+  // History
+  predictionHistory.unshift({ city: data.city, month: getMonthName(data.month), year: data.year, ghee });
+  if (predictionHistory.length > 6) predictionHistory.pop();
+
+  document.getElementById('history-list').innerHTML = predictionHistory.map(h => `
+    <li class="history-item">
+      <div>
+        <div class="history-city">${h.city}</div>
+        <div class="history-date">${h.month} ${h.year}</div>
+      </div>
+      <div class="history-price">PKR ${h.ghee.toLocaleString()}</div>
+    </li>
+  `).join('');
+
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+setCurrentMonth();     // Set today's month/year
+fetchLiveData();       // Fetch live data on page load
+</script>
+</body>
+</html>

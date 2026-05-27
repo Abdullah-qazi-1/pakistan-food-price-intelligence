@@ -1,0 +1,51 @@
+columns:
+  date: object
+  city: object
+  ghee_price: float64
+  lentils_price: float64
+  cooking_oil_price: float64
+  rice_price: float64
+  wheat_price: float64
+  usd_pkr: float64
+  brent_oil: float64
+  temp_lahore: float64
+  rainfall_lahore: float64
+  inflation_rate: float64
+  gdp_growth: float64
+  month: int64
+  year: int64
+  quarter: int64
+  is_ramadan: int64
+  petrol_price: float64
+  food_basket_price: float64
+  affordability_index: float64
+
+numerical_columns:
+  - ghee_price
+  - lentils_price
+  - cooking_oil_price
+  - rice_price
+  - wheat_price
+  - usd_pkr
+  - brent_oil
+  - temp_lahore
+  - rainfall_lahore
+  - inflation_rate
+  - gdp_growth
+  - petrol_price
+  - food_basket_price
+  - affordability_index
+
+categorical_columns:
+  - city
+
+target_columns:
+  - ghee_price
+  - cooking_oil_price
+  - lentils_price
+  - wheat_price
+
+drop_columns:
+  - date
+  - food_basket_price      # ← yeh add karo
+  - affordability_index    # ← yeh bhi
